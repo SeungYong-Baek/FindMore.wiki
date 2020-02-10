@@ -6,7 +6,7 @@
 * Google Cloud Platform 사용중
 * g1-small(vCPU 1개, 1.7GB 메모리) 이상 권장
 * Ubuntu 18.04
-* 필요시 방화벽 규칙 변경(http/https, ssh, Django 테스트, Jupyter 노트북등)
+* 필요시 방화벽 규칙 변경(http/https, ssh, Django 테스트,MySQL, Jupyter 노트북등)
 
 
 ## 2. 필요 패키지 설치
