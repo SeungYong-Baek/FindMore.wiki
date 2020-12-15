@@ -1,63 +1,65 @@
 # FindMore 구성 방법
 * 오래된 기억을 바탕으로 하여 오류가 있을 수 있음
+* Python 3.6 업그레이드 - 2020/12/15 테스트
+* Zipline 및 OS 업그레이드 - 패키지 의존성 및 코드 수정이 발생하여 그대로 유지
+
 
 ## 1. 가상 머신 구성
-
 * Google Cloud Platform 사용중
 * g1-small(vCPU 1개, 1.7GB 메모리) 이상 권장
-* Ubuntu 18.04
-* 필요시 방화벽 규칙 변경(http/https, ssh, Django 테스트,MySQL, Jupyter 노트북등)
+* Ubuntu 18.04.5 LTS
+* VPC 네트워크 방화벽 규칙 변경 필요 - http/https, ssh, Django 테스트,MySQL, Jupyter 노트북등
 
 
 ## 2. 필요 패키지 설치
 
-* 현재 zipline은 python 2.7과 3.5를 지원 - https://github.com/quantopian/zipline
-* Ubuntu 18.04 버전에서는 python 3.5를 제공하지 않으므로 별도 repository 추가
+* 현재 Zipline은 Python 2.7, 3.5, 3.6을 지원 - https://github.com/quantopian/zipline
+* Ubuntu 18.04.5의 기본 Python은 3.6
 
 <pre>
-seungyong@findmore:~$ sudo add-apt-repository ppa:deadsnakes/ppa
 seungyong@findmore:~$ sudo apt update
 seungyong@findmore:~$ sudo apt upgrade
 </pre>
 
-* python 3.5 및 zipline을 위한 패키지 설치 - https://www.zipline.io/install.html
+* Python 3.6 추가 패키지 및 Zipline을 위한 패키지 설치 - https://www.zipline.io/install.html
 
 <pre>
-seungyong@findmore:~$ sudo apt install python3.5 python3.5-venv python3.5-dev
-seungyong@findmore:~$ sudo apt install libatlas-base-dev gfortran pkg-config libfreetype6-dev
+seungyong@findmore:~$ sudo apt install python3-venv python3-dev
+seungyong@findmore:~$ sudo apt install libatlas-base-dev python-dev gfortran pkg-config libfreetype6-dev hdf5-tools
 </pre>
 
 * 불필요한 패키지 삭제
-* 간혹 zipline에 필요한 Cython이 컴파일이 되지 않음
+* 간혹 Zipline에 필요한 Cython이 컴파일이 되지 않음
 
 <pre>
 seungyong@findmore:~$ sudo apt autoremove
 </pre>
 
 
-## 3. zipline 가상 환경 구성
+## 3. Zipline 가상 환경 구성
 
-* python 3.5 가상 환경 생성
+* Python 3.6 가상 환경 생성
 
 <pre>
-seungyong@findmore:~$ python3.5 -m venv zipline
-seungyong@findmore:~$ source zipline/bin/activate
+seungyong@findmore:~$ python3 -m venv zipline
+seungyong@findmore:~$ source /home/seungyong/zipline/bin/activate
 </pre>
 
-* 가상환경에서 python 모듈 및 zipline 패키지 설치
+* 가상환경에서 Python 모듈 및 Zipline 패키지 설치
 
 <pre>
+
 (zipline) seungyong@findmore:~$ pip install --upgrade pip
-(zipline) seungyong@findmore:~$ pip install pandas pandas_datareader finance-datareader numpy bs4 matplotlib
-(zipline) seungyong@findmore:~$ pip install zipline
+(zipline) seungyong@findmore:~$ pip install wheel pandas pandas_datareader finance-datareader numpy bs4 matplotlib
+(zipline) seungyong@findmore:~$ pip install zipline==1.3.0
 </pre>
 
-* zipline 설치 완료 후에, 지원 중단된 API가 있어서 zipline benchmark.py 수정 필요
+* Zipline 설치 완료 후에, 지원 중단된 API가 있어서 zipline benchmark.py 수정 필요
 * https://github.com/quantopian/zipline/issues/2480 참고
 * https://github.com/quantopian/zipline/issues/2481 참고
 * IEX CLOUD 가입 및 TOKEN 발급 필요 - https://iexcloud.io 
 
-* /home/seungyong/zipline/lib/python3.5/site-packages/zipline/data/benchmark.py
+* /home/seungyong/zipline/lib/python3.6/site-packages/zipline/data/benchmark.py
 
 <pre>
 #    r = requests.get(
@@ -70,39 +72,86 @@ seungyong@findmore:~$ source zipline/bin/activate
     )
 </pre>
 
-## 4. NGINX, uWSGI, Django 설치
+
+## 4. NGINX, uWSGI, Django, MySQL 설치
 
 <pre>
-(zipline) seungyong@findmore:~$ sudo apt install nginx
-(zipline) seungyong@findmore:~$ pip install uwsgi
-(zipline) seungyong@findmore:~$ pip install Django
+(zipline) seungyong@findmore:~$ sudo apt install nginx mysql-server libssl-dev libmysqlclient-dev
+(zipline) seungyong@findmore:~$ pip install uwsgi Django mysqlclient
 </pre>
 
-## 5. Django 프로젝트 및 앱 시작
+
+## 5. MySQL 데이터베이스 기본 구성
 
 <pre>
-(zipline) seungyong@findmore:~$ django-admin startproject FindMore
-(zipline) seungyong@findmore:~$ cd FindMore
-(zipline) seungyong@findmore:~/FindMore$ python manage.py startapp mra
-(zipline) seungyong@findmore:~/FindMore$ python manage.py startapp bah
-(zipline) seungyong@findmore:~/FindMore$ python manage.py startapp sma
+(zipline) seungyong@findmore:~$ sudo mysql -u root
+
+mysql> use mysql;
+mysql> update user set plugin='mysql_native_password' where user='root';
+mysql> alter user 'root'@'localhost' identified by 'xxxxxx';
+
+mysql> create database findmore character set utf8;
+mysql> create user django@'localhost' identified by 'djangopassword';
+mysql> grant all privileges on findmore.* to 'django'@'localhost';
+mysql> create user django@'%' identified by 'djangopassword';
+mysql> grant all privileges on findmore.* to 'django'@'%';
+mysql> flush privileges ;
 </pre>
 
-## 6. 설정 파일 구성 및 소스 코드 업로드
 
+## 6. 소스 코드 다운로드 및 Django 구성
+
+* 소스 코드 다운로드
 <pre>
-seungyong@findmore:~$ sudo cd /etc/nginx/sites-enabled/
-seungyong@findmore:~/sites-enabled$ sudo rm default 
-seungyong@findmore:~$ sudo cd /etc/nginx/sites-avaiable/
-seungyong@findmore:~/sites-avaiable$ sudo mv default default.org
-seungyong@findmore:~$ sudo ln -s /home/seungyong/FindMore/FindMore/findmore_nginx.conf /etc/nginx/sites-enabled
-seungyong@findmore:~$ cp /etc/nginx/uwsgi_params /home/seungyong/FindMore/FindMore/
+(zipline) seungyong@findmore:~$ git clone https://github.com/SeungYong-Baek/FindMore.git /home/seungyong/FindMore/
 </pre>
 
-## 7. NGINX, uwsgi 실행
+* Django 구성
+* SECRET KEY 분리  - https://wayhome25.github.io/django/2017/07/11/django-settings-secret-key/
+* ALLOWED_HOSTS - IP 추가
+* STATIC_ROOT - 데이터베이스 migrate 전에 주석 처리
 
 <pre>
-seungyong@findmore:~$ sudo systemctl restart nginx
-seungyong@findmore:~$ source /home/seungyong/zipline/bin/activate
-(zipline) seungyong@findmore:~$ uwsgi --ini /home/seungyong/FindMore/FindMore/findmore_uwsgi.ini 
+(zipline) seungyong@findmore:~$ vi /home/FindMore/FindMore/setting.py
+</pre>
+
+* Django 데이터베이스 migrate - MySQL의 findmore 데이터베이스에 필요한 테이블 생성
+* Django 관리자 생성
+* STATIC_ROOT - 데이터베이스 migrate가 정상 완료 되면 다시 주석 삭제
+
+<pre>
+(zipline) seungyong@findmore:~$ cd /home/seungyong/FindMore/
+(zipline) seungyong@findmore:~$ python manage.py migrate
+(zipline) seungyong@findmore:~$ python manage.py createsuperuser
+(zipline) seungyong@findmore:~$ vi /home/FindMore/FindMore/setting.py
+</pre>
+
+
+## 7. Nginx 및 uWSGI 구성
+
+<pre>
+(zipline) seungyong@findmore:~$ cd /etc/nginx/sites-enabled/
+(zipline) seungyong@findmore:~/sites-enabled$ sudo rm default 
+(zipline) seungyong@findmore:~$ cd /etc/nginx/sites-avaiable/
+(zipline) seungyong@findmore:~/sites-avaiable$ sudo mv default default.org
+(zipline) seungyong@findmore:~$ sudo ln -s /home/seungyong/FindMore/FindMore/findmore_nginx.conf /etc/nginx/sites-enabled
+(zipline) seungyong@findmore:~$ cp /etc/nginx/uwsgi_params /home/seungyong/FindMore/FindMore/
+</pre>
+
+
+## 8. NGINX, uwsgi 실행
+
+* 수동 실행
+
+<pre>
+(zipline) seungyong@findmore:~$ sudo systemctl restart nginx
+(zipline) seungyong@findmore:~$ source /home/seungyong/zipline/bin/activate
+(zipline) seungyong@findmore:~$ nohup uwsgi --ini /home/seungyong/FindMore/FindMore/findmore_uwsgi.ini &
+</pre>
+
+* 스크립트 실행
+
+<pre>
+(zipline) seungyong@findmore:~$ cd /home/seungyong/FindMore/console
+(zipline) seungyong@findmore:~$ ./findmore.nohup
 </pre>
