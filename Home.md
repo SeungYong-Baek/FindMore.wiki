@@ -155,3 +155,13 @@ mysql> flush privileges ;
 (zipline) seungyong@findmore:~$ cd /home/seungyong/FindMore/console
 (zipline) seungyong@findmore:~$ ./findmore.nohup
 </pre>
+
+## 8. 서비스 실행 상태 확인
+
+* 웹 브라우저 접속 테스트 - http://xxx.xxxx.xxx.xxxx
+* 서비스 실행 확인
+
+<pre>
+(zipline) seungyong@findmore:~$ sudo systemctl status nginx 
+(zipline) seungyong@findmore:~$ ps -ef | grep uwsgi
+</pre>
