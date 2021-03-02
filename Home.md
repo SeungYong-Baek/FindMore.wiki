@@ -132,7 +132,7 @@ mysql> flush privileges ;
 <pre>
 (zipline) seungyong@findmore:~$ cd /etc/nginx/sites-enabled/
 (zipline) seungyong@findmore:~/sites-enabled$ sudo rm default 
-(zipline) seungyong@findmore:~$ cd /etc/nginx/sites-avaiable/
+(zipline) seungyong@findmore:~$ cd /etc/nginx/sites-available/
 (zipline) seungyong@findmore:~/sites-avaiable$ sudo mv default default.org
 (zipline) seungyong@findmore:~$ sudo ln -s /home/seungyong/FindMore/FindMore/findmore_nginx.conf /etc/nginx/sites-enabled
 (zipline) seungyong@findmore:~$ cp /etc/nginx/uwsgi_params /home/seungyong/FindMore/FindMore/
