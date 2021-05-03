@@ -123,7 +123,7 @@ mysql> flush privileges ;
 (zipline) seungyong@findmore:~$ cd /home/seungyong/FindMore/
 (zipline) seungyong@findmore:~$ python manage.py migrate
 (zipline) seungyong@findmore:~$ python manage.py createsuperuser
-(zipline) seungyong@findmore:~$ vi /home/FindMore/FindMore/setting.py
+(zipline) seungyong@findmore:~$ vi /home/seungyong/FindMore/FindMore/setting.py
 </pre>
 
 
