@@ -112,7 +112,7 @@ mysql> flush privileges ;
 * STATIC_ROOT - 데이터베이스 migrate 전에 주석 처리
 
 <pre>
-(zipline) seungyong@findmore:~$ vi /home/FindMore/FindMore/setting.py
+(zipline) seungyong@findmore:~$ vi /home/seungyong/FindMore/FindMore/setting.py
 </pre>
 
 * Django 데이터베이스 migrate - MySQL의 findmore 데이터베이스에 필요한 테이블 생성
