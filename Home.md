@@ -5,8 +5,8 @@
 * Ubuntu 18.04 --> 20.04 업그레이드 보류 - 패키지 의존성 문제로 18.04 버전 유지
 
 ## 1. 가상 머신 구성
-* Google Cloud Platform 사용중
-* g1-small(vCPU 1개, 1.7GB 메모리)
+* Google Cloud Platform - g1-small(vCPU 1개, 1.7GB 메모리)
+* 또는 Amazon Web Services - t2.micro(vCPU 1개, 1GB 메모리)
 * Ubuntu 18.04.5 LTS
 * VPC 네트워크 방화벽 규칙 변경 필요 - http/https, ssh, Django 테스트,MySQL, Jupyter 노트북등
 
